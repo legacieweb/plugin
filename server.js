@@ -5,14 +5,28 @@ const bodyParser = require("body-parser");
 const nodemailer = require("nodemailer");
 const { Server } = require("socket.io");
 const http = require("http");
+const axios = require("axios");
+const mongoose = require("mongoose");
+require("dotenv").config();
 
 const PORT = 5000;
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
+// MongoDB Connection
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log("✅ MongoDB connected successfully"))
+  .catch((error) => console.error("❌ MongoDB connection error:", error));
+
 app.use(cors());
 app.use(bodyParser.json());
+app.use(express.static(__dirname));
+
+// Routes
+const authRoutes = require("./routes/auth");
+const Order = require("./models/Order");
+app.use("/api/auth", authRoutes);
 
 const ORDERS_FILE = "orders.json";
 const ADMIN_EMAIL = "iyonicorp@gmail.com"; // Change this to your email
@@ -63,34 +77,144 @@ const sendOrderEmail = (order) => {
     });
 };
 
-// Save Order to JSON File & Send Email
-app.post("/api/orders", (req, res) => {
-    const newOrder = req.body;
+// Save Order to MongoDB & Send Email
+app.post("/api/orders", async (req, res) => {
+    try {
+        const newOrderData = req.body;
+        const newOrder = new Order(newOrderData);
+        await newOrder.save();
 
-    // Read existing orders
-    let orders = [];
-    if (fs.existsSync(ORDERS_FILE)) {
-        orders = JSON.parse(fs.readFileSync(ORDERS_FILE, "utf-8"));
+        // Send email notification to admin
+        sendOrderEmail(newOrder);
+
+        // Notify admin via Socket.io
+        io.emit("newOrder", newOrder);
+
+        res.json({ success: true, message: "Order placed successfully!", order: newOrder });
+    } catch (error) {
+        console.error("❌ Error saving order:", error);
+        res.status(500).json({ success: false, message: "Failed to place order" });
     }
-
-    orders.push(newOrder);
-    fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2));
-
-    // Send email notification to admin
-    sendOrderEmail(newOrder);
-
-    res.json({ success: true, message: "Order placed successfully!" });
 });
 
-// Get All Orders
-app.get("/api/orders", (req, res) => {
-    if (!fs.existsSync(ORDERS_FILE)) {
-        return res.json([]);
+// Get All Orders from MongoDB
+app.get("/api/orders", async (req, res) => {
+    try {
+        const orders = await Order.find().sort({ orderDate: -1 });
+        res.json(orders);
+    } catch (error) {
+        console.error("❌ Error fetching orders:", error);
+        res.status(500).json({ success: false, message: "Failed to fetch orders" });
     }
-    const orders = JSON.parse(fs.readFileSync(ORDERS_FILE, "utf-8"));
-    res.json(orders);
 });
 
-app.listen(PORT, () => {
+// Get Paystack Public Key
+app.get("/api/paystack/public-key", (req, res) => {
+    res.json({ publicKey: process.env.PAYSTACK_PUBLIC_KEY });
+});
+
+// Initialize Paystack Payment
+app.post("/api/paystack/initialize", async (req, res) => {
+    try {
+        const { email, amount, metadata } = req.body;
+
+        if (!email || !amount) {
+            return res.status(400).json({ error: "Email and amount are required" });
+        }
+
+        const response = await axios.post(
+            "https://api.paystack.co/transaction/initialize",
+            {
+                email: email,
+                amount: Math.round(amount * 100),
+                metadata: metadata || {}
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        res.json({
+            success: true,
+            data: response.data.data
+        });
+    } catch (error) {
+        console.error("Paystack initialization error:", error.response?.data || error.message);
+        res.status(500).json({
+            error: "Failed to initialize payment",
+            details: error.response?.data || error.message
+        });
+    }
+});
+
+// Verify Paystack Payment (for frontend integration)
+app.get("/api/verify-payment", async (req, res) => {
+    try {
+        const { reference } = req.query;
+        if (!reference) {
+            return res.status(400).json({ status: false, message: "Reference is required" });
+        }
+
+        const response = await axios.get(
+            `https://api.paystack.co/transaction/verify/${reference}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`
+                }
+            }
+        );
+
+        const paymentData = response.data.data;
+        res.json({
+            status: paymentData.status === 'success',
+            message: paymentData.status === 'success' ? 'Payment verified' : 'Payment failed',
+            amount: paymentData.amount,
+            reference: paymentData.reference,
+            customer: {
+                email: paymentData.customer.email,
+                name: paymentData.customer.name
+            }
+        });
+    } catch (error) {
+        console.error("Paystack verification error:", error.response?.data || error.message);
+        res.status(500).json({
+            status: false,
+            message: "Failed to verify payment",
+            details: error.response?.data || error.message
+        });
+    }
+});
+
+// Verify Paystack Payment (original endpoint)
+app.get("/api/paystack/verify/:reference", async (req, res) => {
+    try {
+        const { reference } = req.params;
+
+        const response = await axios.get(
+            `https://api.paystack.co/transaction/verify/${reference}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`
+                }
+            }
+        );
+
+        res.json({
+            success: true,
+            data: response.data.data
+        });
+    } catch (error) {
+        console.error("Paystack verification error:", error.response?.data || error.message);
+        res.status(500).json({
+            error: "Failed to verify payment",
+            details: error.response?.data || error.message
+        });
+    }
+});
+
+server.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

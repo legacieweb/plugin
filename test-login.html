@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Login</title>
+</head>
+<body>
+    <h1>Logging in...</h1>
+    <script>
+        localStorage.setItem('jwtToken', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5NmVhZDkyNjc5M2IwMzhjZDgyMjVkNCIsImlhdCI6MTc2ODg2MTM2NCwiZXhwIjoxNzcxNDUzMzY0fQ.PQnY0zIWqatdhClj5pOyaGKrjnbpSojBtBTeD4fzobc');
+        localStorage.setItem('user', JSON.stringify({
+            _id: '696ead926793b038cd8225d4',
+            fullName: 'Test User',
+            email: 'test@example.com',
+            phone: '+1234567890',
+            address: '123 Test St',
+            isAdmin: false
+        }));
+        window.location.href = 'dashboard.html';
+    </script>
+</body>
+</html>

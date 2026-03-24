@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy | Plugin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      updateCartBadge();
+      updateAuthButtons();
+    });
+
+    function updateCartBadge() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      document.getElementById("cart-count").textContent = cart.length;
+    }
+
+    function toggleMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Update authentication buttons based on login state
+    function updateAuthButtons() {
+      const token = localStorage.getItem('jwtToken');
+      const user = localStorage.getItem('user');
+
+      if (token && user) {
+        // User is logged in
+        document.getElementById('auth-buttons').classList.add('hidden');
+        document.getElementById('user-menu').classList.remove('hidden');
+        document.getElementById('mobile-auth-buttons').classList.add('hidden');
+        document.getElementById('mobile-user-menu').classList.remove('hidden');
+      } else {
+        // User is not logged in
+        document.getElementById('auth-buttons').classList.remove('hidden');
+        document.getElementById('user-menu').classList.add('hidden');
+        document.getElementById('mobile-auth-buttons').classList.remove('hidden');
+        document.getElementById('mobile-user-menu').classList.add('hidden');
+      }
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('jwtToken');
+      localStorage.removeItem('user');
+      localStorage.removeItem('isGuest');
+      updateAuthButtons();
+      window.location.href = 'index.html';
+    }
+  </script>
+</head>
+<body class="text-gray-100 font-sans relative">
+  <video autoplay muted loop playsinline class="fixed inset-0 w-full h-full object-cover z-0">
+    <source src="67358-521707474_small.mp4" type="video/mp4">
+  </video>
+  <div class="fixed inset-0 bg-slate-950/40 z-10 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="bg-slate-900/40 backdrop-blur-2xl text-white shadow-2xl sticky top-0 z-50 border-b border-emerald-500/30">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+      <a href="index.html" class="flex items-center space-x-4">
+        <div class="relative group">
+          <img src="Rasta lover.jpeg" alt="plugin Logo" class="h-14 w-14 rounded-full border-3 border-emerald-400 shadow-xl transition-transform group-hover:scale-110">
+          <div class="absolute inset-0 border-3 border-emerald-400 rounded-full animate-pulse opacity-50 group-hover:opacity-75"></div>
+          <div class="absolute -inset-1 bg-gradient-to-r from-emerald-400 to-green-400 rounded-full opacity-20 group-hover:opacity-40 transition-opacity"></div>
+        </div>
+        <h1 class="text-4xl font-black tracking-tighter bg-gradient-to-r from-emerald-200 via-green-200 to-emerald-300 bg-clip-text text-transparent hover:from-emerald-100 hover:via-green-100 hover:to-emerald-200 transition-all duration-300">plugin</h1>
+      </a>
+      <nav class="hidden md:flex items-center space-x-6 text-base font-semibold">
+        <a href="#products" class="text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 flex items-center space-x-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+          <span>Products</span>
+        </a>
+        <a href="cart.html" class="relative text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 group flex items-center space-x-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13l-1.1 5M7 13h10m0 0v8a2 2 0 01-2 2H9a2 2 0 01-2-2v-8"></path>
+          </svg>
+          <span>Cart</span>
+          <span id="cart-count" class="ml-1 inline-block bg-gradient-to-r from-red-500 to-pink-500 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-lg group-hover:scale-110 transition-all duration-300">0</span>
+        </a>
+        <div id="auth-buttons" class="flex space-x-4">
+          <a href="login.html" class="text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 px-3 py-1 rounded-lg hover:bg-emerald-500/10">Login</a>
+          <a href="signup.html" class="bg-gradient-to-r from-emerald-500 to-green-500 text-white px-4 py-2 rounded-lg hover:from-emerald-600 hover:to-green-600 transition-all duration-300 hover:scale-105 shadow-lg">Sign Up</a>
+        </div>
+        <div id="user-menu" class="hidden flex space-x-4">
+          <a href="dashboard.html" class="text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 px-3 py-1 rounded-lg hover:bg-emerald-500/10">My Account</a>
+          <button onclick="logout()" class="text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 px-3 py-1 rounded-lg hover:bg-emerald-500/10">Logout</button>
+        </div>
+      </nav>
+      <button class="md:hidden text-white focus:outline-none hover:text-emerald-300 transition-colors" onclick="toggleMenu()">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden bg-slate-900/60 backdrop-blur-md px-6 py-6 border-t border-emerald-500/30">
+      <a href="#products" class="block py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3 flex items-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+        </svg>
+        <span>Products</span>
+      </a>
+      <a href="cart.html" class="block py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3 flex items-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13l-1.1 5M7 13h10m0 0v8a2 2 0 01-2 2H9a2 2 0 01-2-2v-8"></path>
+        </svg>
+        <span>Cart</span>
+      </a>
+      <div id="mobile-auth-buttons" class="space-y-2 mt-4">
+        <a href="login.html" class="block py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3">Login</a>
+        <a href="signup.html" class="block py-3 bg-gradient-to-r from-emerald-500 to-green-500 text-white rounded-lg px-3 py-3 hover:from-emerald-600 hover:to-green-600 transition-all duration-300">Sign Up</a>
+      </div>
+      <div id="mobile-user-menu" class="hidden space-y-2 mt-4">
+        <a href="dashboard.html" class="block py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3">My Account</a>
+        <button onclick="logout()" class="block w-full text-left py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-6 py-16 relative z-20">
+    <div class="bg-slate-900/50 backdrop-blur-lg rounded-2xl p-8 border border-emerald-500/20">
+      <h1 class="text-4xl font-black mb-8 bg-gradient-to-r from-emerald-200 to-green-200 bg-clip-text text-transparent">Privacy Policy</h1>
+
+      <div class="space-y-6 text-gray-300">
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">1. Information We Collect</h2>
+          <p class="mb-4">We collect information you provide directly to us, such as when you create an account, make a purchase, or contact us for support. This may include:</p>
+          <ul class="list-disc list-inside space-y-2 ml-4">
+            <li>Name, email address, and contact information</li>
+            <li>Billing and shipping addresses</li>
+            <li>Payment information (processed securely through third-party providers)</li>
+            <li>Order history and preferences</li>
+            <li>Communications with our support team</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">2. How We Use Your Information</h2>
+          <p class="mb-4">We use the information we collect to:</p>
+          <ul class="list-disc list-inside space-y-2 ml-4">
+            <li>Process and fulfill your orders</li>
+            <li>Provide customer support</li>
+            <li>Send you important updates about your orders</li>
+            <li>Improve our products and services</li>
+            <li>Comply with legal obligations</li>
+            <li>Prevent fraud and ensure security</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">3. Information Sharing</h2>
+          <p class="mb-4">We do not sell, trade, or rent your personal information to third parties. We may share your information only in the following circumstances:</p>
+          <ul class="list-disc list-inside space-y-2 ml-4">
+            <li>With service providers who help us operate our business</li>
+            <li>When required by law or to protect our rights</li>
+            <li>In connection with a business transfer or acquisition</li>
+            <li>With your explicit consent</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">4. Data Security</h2>
+          <p>We implement appropriate security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet is 100% secure.</p>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">5. Age Restrictions</h2>
+          <p>Our services are intended for adults 21 years of age and older. We do not knowingly collect personal information from individuals under 21. If we become aware that we have collected information from someone under 21, we will delete it immediately.</p>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">6. Your Rights</h2>
+          <p class="mb-4">You have the right to:</p>
+          <ul class="list-disc list-inside space-y-2 ml-4">
+            <li>Access the personal information we hold about you</li>
+            <li>Correct inaccurate information</li>
+            <li>Request deletion of your information</li>
+            <li>Opt out of marketing communications</li>
+            <li>Data portability</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">7. Cookies and Tracking</h2>
+          <p>We use cookies and similar technologies to enhance your browsing experience, analyze site traffic, and personalize content. You can control cookie settings through your browser preferences.</p>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">8. Changes to This Policy</h2>
+          <p>We may update this Privacy Policy from time to time. We will notify you of any significant changes by posting the new policy on this page and updating the "Last Updated" date.</p>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-emerald-400 mb-4">9. Contact Us</h2>
+          <p>If you have any questions about this Privacy Policy, please contact us at:</p>
+          <div class="mt-4 p-4 bg-slate-800/50 rounded-lg">
+            <p class="text-emerald-300">Email: privacy@plugin.com</p>
+            <p class="text-emerald-300">Phone: (555) 123-PLUGIN</p>
+            <p class="text-emerald-300">Address: 123 Cannabis Street, Legal City, ST 12345</p>
+          </div>
+        </section>
+
+        <div class="mt-8 pt-6 border-t border-emerald-500/20">
+          <p class="text-sm text-gray-400">Last Updated: January 20, 2026</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900/50 text-white py-12 border-t border-emerald-500/30 relative z-30">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <!-- Brand -->
+      <div class="col-span-1 md:col-span-2">
+        <div class="flex items-center space-x-4 mb-4">
+        <img src="Rasta lover.jpeg" alt="Plugin Logo" class="h-12 w-12 rounded-full border-2 border-emerald-400">
+        <h3 class="text-2xl font-bold bg-gradient-to-r from-emerald-200 to-green-200 bg-clip-text text-transparent">Plugin</h3>
+        </div>
+        <p class="text-gray-400 mb-4">Your premium destination for quality cannabis products. Discreet delivery and exceptional service.</p>
+        <div class="flex space-x-4">
+        <a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+          </svg>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.097.118.112.221.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.746-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24.009 12.017 24.009c6.624 0 11.99-5.367 11.99-11.987C24.007 5.367 18.641.001 12.017.001z"/>
+          </svg>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987s11.987-5.367 11.987-11.987C24.004 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.49-3.323-1.297C4.253 14.894 3.762 13.743 3.762 12.446s.49-2.448 1.364-3.323c.875-.875 2.026-1.365 3.323-1.365s2.448.49 3.323 1.365c.875.875 1.365 2.026 1.365 3.323s-.49 2.448-1.365 3.323c-.875.807-2.026 1.297-3.323 1.297zm7.718 0c-.99 0-1.805-.49-2.437-1.297-.632-.807-.948-1.864-.948-3.161s.316-2.354.948-3.161c.632-.807 1.447-1.207 2.437-1.207s1.805.4 2.437 1.207c.632.807.948 1.864.948 3.161s-.316 2.354-.948 3.161c-.632.807-1.447 1.297-2.437 1.297z"/>
+          </svg>
+        </a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h4 class="text-lg font-semibold mb-4 text-emerald-400">Quick Links</h4>
+        <ul class="space-y-2">
+        <li><a href="#products" class="text-gray-400 hover:text-emerald-400 transition-colors">Products</a></li>
+        <li><a href="cart.html" class="text-gray-400 hover:text-emerald-400 transition-colors">Cart</a></li>
+        <li><a href="dashboard.html" class="text-gray-400 hover:text-emerald-400 transition-colors">My Account</a></li>
+        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">About Us</a></li>
+        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Categories -->
+      <div>
+        <h4 class="text-lg font-semibold mb-4 text-emerald-400">Categories</h4>
+        <ul class="space-y-2">
+        <li><a href="#flowers" class="text-gray-400 hover:text-emerald-400 transition-colors">Flowers</a></li>
+        <li><a href="#edibles" class="text-gray-400 hover:text-emerald-400 transition-colors">Edibles</a></li>
+        <li><a href="#accessories" class="text-gray-400 hover:text-emerald-400 transition-colors">Accessories</a></li>
+        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">New Arrivals</a></li>
+        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">Best Sellers</a></li>
+        </ul>
+      </div>
+      </div>
+
+      <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+      <p class="text-gray-400">&copy; 2026 Plugin. All rights reserved. | <a href="privacy-policy.html" class="hover:text-emerald-400 transition-colors">Privacy Policy</a> | <a href="terms-of-service.html" class="hover:text-emerald-400 transition-colors">Terms of Service</a></p>
+      <p class="text-gray-500 text-sm mt-2">This is a fictional store for demonstration purposes only.</p>
+      <p class="text-gray-500 text-sm mt-2">Powered by <span class="text-emerald-400 font-semibold">iYoniCorp</span></p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

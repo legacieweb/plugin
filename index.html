@@ -1,202 +1,751 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Premium Cannabis Products - Buy the best quality weed online">
-    <title>Weed Store | Premium Cannabis Products</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            updateCartBadge();
-        });
-        function addToCart(productId, productName, price) {
-    let cart = JSON.parse(localStorage.getItem("cart")) || [];
-    const existingItemIndex = cart.findIndex(item => item.productId === productId);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>plugin | Premium Cannabis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => updateCartBadge());
 
-    if (existingItemIndex !== -1) {
-        cart[existingItemIndex].quantity += 1;
-    } else {
-        cart.push({ productId, productName, price, quantity: 1 });
+    function addToCart(productId, productName, price) {
+      const quantityInput = document.getElementById(`quantity-${productId.replace('-', '')}`);
+      const quantity = quantityInput ? parseInt(quantityInput.value) : 1;
+      if (quantity < 1) {
+        alert("Please enter a valid quantity.");
+        return;
+      }
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existingItem = cart.find(item => item.productId === productId);
+      if (existingItem) existingItem.quantity += quantity;
+      else cart.push({ productId, productName, price, quantity });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      updateCartBadge();
+      showNotification();
     }
 
-    localStorage.setItem("cart", JSON.stringify(cart));
-    updateCartBadge();
-    showNotification();
-}
+    function updateCartBadge() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      document.getElementById("cart-count").textContent = cart.length;
+    }
 
-// Show Notification
-function showNotification() {
-    let popup = document.getElementById("cart-notification");
-    popup.classList.remove("translate-x-full", "opacity-0"); 
-    popup.classList.add("translate-x-0", "opacity-100");
+    function showNotification() {
+      const popup = document.getElementById("cart-notification");
+      popup.classList.replace("translate-x-full", "translate-x-0");
+      popup.classList.replace("opacity-0", "opacity-100");
+      setTimeout(closeNotification, 3000);
+    }
 
-    // Auto-hide after 3 seconds
-    setTimeout(() => {
-        closeNotification();
-    }, 3000);
-}
+    function closeNotification() {
+      const popup = document.getElementById("cart-notification");
+      popup.classList.replace("translate-x-0", "translate-x-full");
+      popup.classList.replace("opacity-100", "opacity-0");
+    }
 
-// Close Notification
-function closeNotification() {
-    let popup = document.getElementById("cart-notification");
-    popup.classList.remove("translate-x-0", "opacity-100");
-    popup.classList.add("translate-x-full", "opacity-0");
-}
+    function toggleMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
 
-
-        function updateCartBadge() {
-            let cart = JSON.parse(localStorage.getItem("cart")) || [];
-            document.getElementById("cart-count").textContent = cart.length;
-        }
-    </script>
+    // Check login state
+    document.addEventListener("DOMContentLoaded", () => {
+      updateCartBadge();
+      updateAuthButtons();
+    });
+    
+    // Update authentication buttons based on login state
+    function updateAuthButtons() {
+      const token = localStorage.getItem('jwtToken');
+      const user = localStorage.getItem('user');
+      
+      if (token && user) {
+        // User is logged in
+        document.getElementById('auth-buttons').classList.add('hidden');
+        document.getElementById('user-menu').classList.remove('hidden');
+        document.getElementById('mobile-auth-buttons').classList.add('hidden');
+        document.getElementById('mobile-user-menu').classList.remove('hidden');
+      } else {
+        // User is not logged in
+        document.getElementById('auth-buttons').classList.remove('hidden');
+        document.getElementById('user-menu').classList.add('hidden');
+        document.getElementById('mobile-auth-buttons').classList.remove('hidden');
+        document.getElementById('mobile-user-menu').classList.add('hidden');
+      }
+    }
+    
+    // Logout function
+    function logout() {
+      localStorage.removeItem('jwtToken');
+      localStorage.removeItem('user');
+      localStorage.removeItem('isGuest');
+      updateAuthButtons();
+      window.location.href = 'index.html';
+    }
+  </script>
 </head>
-<body class="bg-gray-100 text-gray-900">
+<body class="text-gray-100 font-sans relative">
+  <video autoplay muted loop playsinline class="fixed inset-0 w-full h-full object-cover z-0">
+    <source src="67358-521707474_small.mp4" type="video/mp4">
+  </video>
+  <div class="fixed inset-0 bg-slate-950/40 z-10 pointer-events-none"></div>
 
-    <!-- Navbar -->
-    <header class="bg-green-600 text-white shadow-md">
-        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <h1 class="text-3xl font-extrabold">Weed Store</h1>
-            <nav>
-                <ul class="flex space-x-6 text-lg">
-                    <li><a href="products/" class="hover:text-gray-300">Products</a></li>
-                    <li>
-                        <a href="cart/" class="hover:text-gray-300 relative">
-                            Cart <span id="cart-count" class="bg-red-500 text-white text-sm font-bold px-2 rounded-full">0</span>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
+  <!-- Header -->
+  <header class="bg-slate-900/40 backdrop-blur-2xl text-white shadow-2xl sticky top-0 z-50 border-b border-emerald-500/30">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+      <a href="index.html" class="flex items-center space-x-4">
+         <div class="relative group">
+           <img src="Rasta lover.jpeg" alt="plugin Logo" class="h-14 w-14 rounded-full border-3 border-emerald-400 shadow-xl transition-transform group-hover:scale-110">
+           <div class="absolute inset-0 border-3 border-emerald-400 rounded-full animate-pulse opacity-50 group-hover:opacity-75"></div>
+           <div class="absolute -inset-1 bg-gradient-to-r from-emerald-400 to-green-400 rounded-full opacity-20 group-hover:opacity-40 transition-opacity"></div>
+         </div>
+         <h1 class="text-4xl font-black tracking-tighter bg-gradient-to-r from-emerald-200 via-green-200 to-emerald-300 bg-clip-text text-transparent hover:from-emerald-100 hover:via-green-100 hover:to-emerald-200 transition-all duration-300">plugin</h1>
+       </a>
+      <nav class="hidden md:flex items-center space-x-6 text-base font-semibold">
+        <a href="#products" class="text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 flex items-center space-x-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+          <span>Products</span>
+        </a>
+        <a href="cart.html" class="relative text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 group flex items-center space-x-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13l-1.1 5M7 13h10m0 0v8a2 2 0 01-2 2H9a2 2 0 01-2-2v-8"></path>
+          </svg>
+          <span>Cart</span>
+          <span id="cart-count" class="ml-1 inline-block bg-gradient-to-r from-red-500 to-pink-500 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-lg group-hover:scale-110 transition-all duration-300">0</span>
+        </a>
+        <div id="auth-buttons" class="flex space-x-4">
+          <a href="login.html" class="text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 px-3 py-1 rounded-lg hover:bg-emerald-500/10">Login</a>
+          <a href="signup.html" class="bg-gradient-to-r from-emerald-500 to-green-500 text-white px-4 py-2 rounded-lg hover:from-emerald-600 hover:to-green-600 transition-all duration-300 hover:scale-105 shadow-lg">Sign Up</a>
         </div>
-    </header>
-
-    <!-- Hero Section -->
-    <section class="relative h-96 bg-cover bg-center" style="background-image: url('https://t3.ftcdn.net/jpg/02/60/33/42/360_F_260334226_GoVxOccWdMSDqu9KUQKKYThP9uJn7LGD.jpg');">
-        <div class="absolute inset-0 bg-green-900 bg-opacity-60 flex flex-col justify-center items-center text-white">
-            <h2 class="text-5xl font-bold">Premium Cannabis Products</h2>
-            <p class="text-xl mt-3">Shop the best quality weed online</p>
-            <a href="products/" class="bg-green-500 hover:bg-green-400 px-8 py-3 mt-6 text-lg font-semibold rounded shadow-lg">Shop Now</a>
+        <div id="user-menu" class="hidden flex space-x-4">
+          <a href="dashboard.html" class="text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 px-3 py-1 rounded-lg hover:bg-emerald-500/10">My Account</a>
+          <button onclick="logout()" class="text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:scale-105 px-3 py-1 rounded-lg hover:bg-emerald-500/10">Logout</button>
         </div>
-    </section>
-
-    <!-- Featured Products -->
-    <section class="container mx-auto px-6 py-12">
-        <h2 class="text-4xl font-bold text-center mb-8">Featured Products</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-            
-            <!-- OG Kush -->
-            <div class="bg-white shadow-lg rounded-lg overflow-hidden transform transition-transform hover:scale-105">
-                <img src="https://images.leafly.com/flower-images/og-kush.png" alt="OG Kush" class="w-full h-64 object-cover">
-                <div class="p-6">
-                    <h3 class="text-2xl font-bold text-gray-800">OG Kush</h3>
-                    <p class="text-lg font-semibold text-green-600 mt-2">$25.00 / gram</p>
-                    <button onclick="addToCart('og-kush', 'OG Kush', 25.00)" class="mt-3 w-full bg-green-600 hover:bg-green-500 text-white px-4 py-3 rounded">Add to Cart</button>
-                </div>
-            </div>
-
-            <!-- Blue Dream -->
-            <div class="bg-white shadow-lg rounded-lg overflow-hidden transform transition-transform hover:scale-105">
-                <img src="https://c8.alamy.com/comp/2FK66HP/close-up-of-flowering-cola-of-blue-dream-cannabis-strain-2FK66HP.jpg" alt="Blue Dream" class="w-full h-64 object-cover">
-                <div class="p-6">
-                    <h3 class="text-2xl font-bold text-gray-800">Blue Dream</h3>
-                    <p class="text-lg font-semibold text-green-600 mt-2">$22.00 / gram</p>
-                    <button onclick="addToCart('blue-dream', 'Blue Dream', 22.00)" class="mt-3 w-full bg-green-600 hover:bg-green-500 text-white px-4 py-3 rounded">Add to Cart</button>
-                </div>
-            </div>
-
-            <!-- Granddaddy Purple -->
-            <div class="bg-white shadow-lg rounded-lg overflow-hidden transform transition-transform hover:scale-105">
-                <img src="https://theseedfair.com/wp-content/uploads/2017/05/xGranddaddy-Purple-rotated.jpeg.pagespeed.ic.lhVl3D0f5e.jpg" alt="Granddaddy Purple" class="w-full h-64 object-cover">
-                <div class="p-6">
-                    <h3 class="text-2xl font-bold text-gray-800">Granddaddy Purple</h3>
-                    <p class="text-lg font-semibold text-green-600 mt-2">$28.00 / gram</p>
-                    <button onclick="addToCart('granddaddy-purple', 'Granddaddy Purple', 28.00)" class="mt-3 w-full bg-green-600 hover:bg-green-500 text-white px-4 py-3 rounded">Add to Cart</button>
-                </div>
-            </div>
-
-            <!-- Sour Diesel -->
-            <div class="bg-white shadow-lg rounded-lg overflow-hidden transform transition-transform hover:scale-105">
-                <img src="https://abidenapa.com/wp-content/uploads/2023/11/Abide-Napa-Sour-Diesel-Strain.png" alt="Sour Diesel" class="w-full h-64 object-cover">
-                <div class="p-6">
-                    <h3 class="text-2xl font-bold text-gray-800">Sour Diesel</h3>
-                    <p class="text-lg font-semibold text-green-600 mt-2">$20.00 / gram</p>
-                    <button onclick="addToCart('sour-diesel', 'Sour Diesel', 20.00)" class="mt-3 w-full bg-green-600 hover:bg-green-500 text-white px-4 py-3 rounded">Add to Cart</button>
-                </div>
-            </div>
-
-            <!-- Gelato -->
-            <div class="bg-white shadow-lg rounded-lg overflow-hidden transform transition-transform hover:scale-105">
-                <img src="https://alienlabs.org/cdn/shop/articles/AlienLabs-Gelato-41-Menu-BB.jpg?v=1696622253&width=600" alt="Gelato" class="w-full h-64 object-cover">
-                <div class="p-6">
-                    <h3 class="text-2xl font-bold text-gray-800">Gelato</h3>
-                    <p class="text-lg font-semibold text-green-600 mt-2">$30.00 / gram</p>
-                    <button onclick="addToCart('gelato', 'Gelato', 30.00)" class="mt-3 w-full bg-green-600 hover:bg-green-500 text-white px-4 py-3 rounded">Add to Cart</button>
-                </div>
-            </div>
-
-            <div class="bg-white shadow-lg rounded-lg overflow-hidden transform transition-transform hover:scale-105">
-                <img src="https://pbs.twimg.com/media/DadqtVdW0AAMb2T.jpg" alt="Gelato" class="w-full h-64 object-cover">
-                <div class="p-6">
-                    <h3 class="text-2xl font-bold text-gray-800">Blunts</h3>
-                    <p class="text-lg font-semibold text-green-600 mt-2">$3.00 / roll</p>
-                    <button onclick="addToCart('Blunts', 'Blunts', 3.00)" class="mt-3 w-full bg-green-600 hover:bg-green-500 text-white px-4 py-3 rounded">Add to Cart</button>
-                </div>
-            </div>
-
-        </div>
-    </section>
-    <!-- Notification Popup -->
-<div id="cart-notification" class="fixed bottom-10 right-10 bg-white shadow-lg rounded-lg p-4 w-80 transform translate-x-full opacity-0 transition-all duration-500 ease-in-out">
-    <p class="text-lg font-semibold">Product added to cart! 🛒</p>
-    <div class="flex justify-between mt-4">
-        <button onclick="closeNotification()" class="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 rounded">Continue Shopping</button>
-        <a href="cart/" class="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded">Go to Cart</a>
+      </nav>
+      <button class="md:hidden text-white focus:outline-none hover:text-emerald-300 transition-colors" onclick="toggleMenu()">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
     </div>
-</div>
-<style>
+    <div id="mobile-menu" class="md:hidden hidden bg-slate-900/60 backdrop-blur-md px-6 py-6 border-t border-emerald-500/30">
+      <a href="#products" class="block py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3 flex items-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+        </svg>
+        <span>Products</span>
+      </a>
+      <a href="cart.html" class="block py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3 flex items-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13l-1.1 5M7 13h10m0 0v8a2 2 0 01-2 2H9a2 2 0 01-2-2v-8"></path>
+        </svg>
+        <span>Cart</span>
+      </a>
+      <div id="mobile-auth-buttons" class="space-y-2 mt-4">
+        <a href="login.html" class="block py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3">Login</a>
+        <a href="signup.html" class="block py-3 bg-gradient-to-r from-emerald-500 to-green-500 text-white rounded-lg px-3 py-3 hover:from-emerald-600 hover:to-green-600 transition-all duration-300">Sign Up</a>
+      </div>
+      <div id="mobile-user-menu" class="hidden space-y-2 mt-4">
+        <a href="dashboard.html" class="block py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3">My Account</a>
+        <button onclick="logout()" class="block w-full text-left py-3 text-gray-100 hover:text-emerald-300 transition-all duration-300 hover:bg-emerald-500/10 rounded-lg px-3">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-[95vh] flex items-center justify-center overflow-hidden pt-20 pb-20 z-20">
+    <div class="absolute inset-0 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1585518420326-0f0f83bb8c98?w=1200&h=1200&fit=crop" alt="Cannabis" class="w-full h-full object-cover opacity-30"  style="filter: brightness(0.4) blur(2px);">
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/60"></div>
+    </div>
+    <div class="relative max-w-4xl mx-auto px-6 text-center z-10">
+      <div class="inline-block mb-6 px-4 py-2 bg-emerald-500/20 border border-emerald-400/50 rounded-full backdrop-blur">
+        <span class="text-emerald-300 text-sm font-semibold">PREMIUM SELECTION</span>
+      </div>
+      <h2 class="text-5xl md:text-7xl font-black tracking-tight mb-6">
+        <span class="bg-gradient-to-r from-emerald-200 via-green-200 to-emerald-300 bg-clip-text text-transparent">Discover Premium</span>
+        <span class="block text-emerald-400 mt-2">Cannabis Strains</span>
+      </h2>
+      <p class="text-lg md:text-xl text-gray-300 mb-10 max-w-2xl mx-auto leading-relaxed">
+        Explore our curated collection of premium cannabis strains and accessories. Quality guaranteed with fast, discreet delivery.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#products" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold rounded-lg hover:from-emerald-600 hover:to-green-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+          Shop Now
+        </a>
+        <a href="#accessories-list" class="px-8 py-4 border-2 border-emerald-400 text-emerald-300 font-bold rounded-lg hover:bg-emerald-500/10 transition-all duration-300">
+          View Accessories
+        </a>
+      </div>
+  
+
+  </section>
+
+
+
+<section id="edibles-list" class="max-w-7xl mx-auto py-20 px-6 relative z-20">
+  <div class="text-center mb-16">
+    <h2 class="text-5xl font-black tracking-tight mb-4">
+      <span class="bg-gradient-to-r from-emerald-300 to-green-300 bg-clip-text text-transparent">420</span>
+      <span class="block text-amber-400 mt-2">Featured</span>
+    </h2>
+    <p class="text-gray-400 text-lg max-w-2xl mx-auto">Editor's picks😌</p>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+
+    <!-- Vanilla Blunts -->
+    <div onclick="window.location.href='product.html?id=vanilla-blunts'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20">
+      <div class="relative overflow-hidden">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Popular</span>
+        <img src="vanila blunts.PNG" alt="Vanilla Blunts" class="w-full h-64 object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end justify-center pb-4">
+          <div class="text-white text-center">
+            <p class="text-sm">Smooth & Aromatic</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-4">
+        <h3 class="text-lg font-bold mb-2 text-white">Vanilla Blunts</h3>
+        <p class="text-gray-400 mb-4 text-sm">Smooth vanilla-flavored tobacco wraps.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$4.00 / pack</p>
+          <button onclick="window.location.href='product.html?id=vanilla-blunts'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-vanillablunts" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="event.stopPropagation(); addToCart('vanilla-blunts', 'Vanilla Blunts', 4)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Honey Joints -->
+    <div onclick="window.location.href='product.html?id=honey-joints'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20">
+      <div class="relative overflow-hidden">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-amber-400 to-yellow-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Premium</span>
+        <img src="honey joint.PNG" alt="Honey Joints" class="w-full h-64 object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end justify-center pb-4">
+          <div class="text-white text-center">
+            <p class="text-sm">Sweet & Smooth</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-4">
+        <h3 class="text-lg font-bold mb-2 text-white">Honey Joints</h3>
+        <p class="text-gray-400 mb-4 text-sm">Pre-rolled joints with honey coating.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$6.00 / pack</p>
+          <button onclick="window.location.href='product.html?id=honey-joints'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-honeyjoints" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="event.stopPropagation(); addToCart('honey-joints', 'Honey Joints', 6)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classic Blunts -->
+    <div onclick="window.location.href='product.html?id=classic-blunts'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20">
+      <div class="relative overflow-hidden">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-orange-400 to-red-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Classic</span>
+        <img src="https://oldpal.com/wp-content/uploads/2022/05/OP-BROWNIE-BLUNT-WEB-02-1-1024x717.jpg" alt="Classic Blunts" class="w-full h-64 object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end justify-center pb-4">
+          <div class="text-white text-center">
+            <p class="text-sm">Traditional Wrap</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-4">
+        <h3 class="text-lg font-bold mb-2 text-white">Classic Blunts</h3>
+        <p class="text-gray-400 mb-4 text-sm">Traditional tobacco wraps for rolling.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$3.00 / roll</p>
+          <button onclick="window.location.href='product.html?id=classic-blunts'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-classicblunts" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('classic-blunts', 'Classic Blunts', 3)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <!-- Flowers Hero Section -->
+ <section class="relative min-h-[50vh] flex items-center justify-center overflow-hidden my-20">
+   <div class="absolute inset-0 overflow-hidden">
+     <img src="https://images.unsplash.com/photo-1599942563322-f5f3cb9dff6e?w=1200&h=800&fit=crop" alt="Flowers" class="w-full h-full object-cover opacity-25"  style="filter: brightness(0.5) blur(1px);">
+     <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/50 to-slate-950/70"></div>
+   </div>
+   <div class="relative max-w-4xl mx-auto px-6 text-center z-10">
+     <div class="inline-block mb-6 px-4 py-2 bg-green-500/20 border border-green-400/50 rounded-full backdrop-blur">
+       <span class="text-green-300 text-sm font-semibold">PREMIUM FLOWERS</span>
+     </div>
+     <h2 class="text-5xl md:text-6xl font-black tracking-tight mb-6">
+       <span class="bg-gradient-to-r from-green-200 via-emerald-200 to-green-300 bg-clip-text text-transparent">Premium Cannabis</span>
+       <span class="block text-green-400 mt-2">Flowers & Strains</span>
+     </h2>
+     <p class="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+       Discover our handpicked selection of the finest cannabis strains. Quality guaranteed with excellent potency and flavor profiles.
+     </p>
+   </div>
+ </section>
+
+  <!-- Flowers -->
+  <h3 class="text-3xl font-bold mb-8 mt-16 text-green-700 border-b-2 border-green-300 pb-2">Flowers</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+    <!-- OG Kush -->
+    <div onclick="window.location.href='product.html?id=og-kush'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-amber-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Bestseller</span>
+        <img src="https://images.leafly.com/flower-images/og-kush.png" alt="OG Kush" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">OG Kush</h3>
+        <p class="text-gray-400 mb-4 text-sm">Relaxing and euphoric effects.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$25.00 / g</p>
+          <button onclick="window.location.href='product.html?id=og-kush'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-ogkush" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('og-kush', 'OG Kush', 25)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gelato -->
+    <div onclick="window.location.href='product.html?id=gelato'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-pink-400 to-purple-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Premium</span>
+        <img src="https://alienlabs.org/cdn/shop/articles/AlienLabs-Gelato-41-Menu-BB.jpg?v=1696622253&width=600" alt="Gelato" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Gelato</h3>
+        <p class="text-gray-400 mb-4 text-sm">Creamy and sweet, perfect for relaxation.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$30.00 / g</p>
+          <button onclick="window.location.href='product.html?id=gelato'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-gelato" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('gelato', 'Gelato', 30)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blue Dream -->
+    <div onclick="window.location.href='product.html?id=blue-dream'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-blue-400 to-cyan-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Popular</span>
+        <img src="https://c8.alamy.com/comp/2FK66HP/close-up-of-flowering-cola-of-blue-dream-cannabis-strain-2FK66HP.jpg" alt="Blue Dream" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Blue Dream</h3>
+        <p class="text-gray-400 mb-4 text-sm">Sweet berry flavor, hybrid strain.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$22.00 / g</p>
+          <button onclick="window.location.href='product.html?id=blue-dream'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-bluedream" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('blue-dream', 'Blue Dream', 22)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sour Diesel -->
+    <div onclick="window.location.href='product.html?id=sour-diesel'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-green-400 to-lime-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Energizing</span>
+        <img src="https://cdn.shopify.com/s/files/1/2426/0015/files/sour-diesel-strain-cannabis-flower-nug.png?v=1678849392" alt="Sour Diesel" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Sour Diesel</h3>
+        <p class="text-gray-400 mb-4 text-sm">Energizing sativa strain.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$20.00 / g</p>
+          <button onclick="window.location.href='product.html?id=sour-diesel'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-sourdiesel" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('sour-diesel', 'Sour Diesel', 20)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Granddaddy Purple -->
+    <div onclick="window.location.href='product.html?id=granddaddy-purple'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-purple-400 to-indigo-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Relaxing</span>
+        <img src="https://theseedfair.com/wp-content/uploads/2017/05/xGranddaddy-Purple-rotated.jpeg.pagespeed.ic.lhVl3D0f5e.jpg" alt="Granddaddy Purple" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Granddaddy Purple</h3>
+        <p class="text-gray-400 mb-4 text-sm">Indica strain for pain relief.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$28.00 / g</p>
+          <button onclick="window.location.href='product.html?id=granddaddy-purple'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-granddaddypurple" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('granddaddy-purple', 'Granddaddy Purple', 28)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Northern Lights -->
+    <div onclick="window.location.href='product.html?id=northern-lights'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-indigo-400 to-purple-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Indica</span>
+        <img src="https://images.squarespace-cdn.com/content/v1/650b04619b2a54218d493ff0/1729029555552-T6XISLO81XJV9F3OUGXA/Northern+Lights+5+Strain.jpg" alt="Northern Lights" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Northern Lights</h3>
+        <p class="text-gray-400 mb-4 text-sm">Classic indica strain.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$27.00 / g</p>
+          <button onclick="window.location.href='product.html?id=northern-lights'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-northernlights" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('northern-lights', 'Northern Lights', 27)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Edibles Hero Section -->
+  <section class="relative min-h-[50vh] flex items-center justify-center overflow-hidden my-20">
+    <div class="absolute inset-0 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=1200&h=800&fit=crop" alt="Edibles" class="w-full h-full object-cover opacity-25"  style="filter: brightness(0.5) blur(1px);">
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/50 to-slate-950/70"></div>
+    </div>
+    <div class="relative max-w-4xl mx-auto px-6 text-center z-10">
+      <div class="inline-block mb-6 px-4 py-2 bg-amber-500/20 border border-amber-400/50 rounded-full backdrop-blur">
+        <span class="text-amber-300 text-sm font-semibold">PREMIUM EDIBLES</span>
+      </div>
+      <h2 class="text-5xl md:text-6xl font-black tracking-tight mb-6">
+        <span class="bg-gradient-to-r from-amber-200 via-orange-200 to-amber-300 bg-clip-text text-transparent">Delicious Cannabis</span>
+        <span class="block text-amber-400 mt-2">Edibles & Treats</span>
+      </h2>
+      <p class="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+        Indulge in our premium selection of THC-infused edibles. From gummies to chocolates, experience cannabis in tasty, convenient forms.
+      </p>
+    </div>
+  </section>
+
+  <h3 class="text-3xl font-bold mb-8 text-orange-600 border-b-2 border-orange-300 pb-2">Edibles</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+    <!-- Gummy Bears -->
+    <div onclick="window.location.href='product.html?id=gummy-bears'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <img src="https://www.nutstop.com/wp-content/uploads/2019/07/What-are-Gummy-Bears-made-of.jpg" alt="Gummy Bears" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Gummy Bears</h3>
+        <p class="text-gray-400 mb-4 text-sm">Juicy and colorful THC-infused gummy bears.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$12.00 / pk</p>
+          <button onclick="window.location.href='product.html?id=gummy-bears'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-gummybears" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('gummy-bears', 'Gummy Bears', 12)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cannabis Cookies -->
+    <div onclick="window.location.href='product.html?id=cookies'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <img src="https://www.americanmarywa.com/wp-content/uploads/2019/01/word-image.jpeg" alt="Cannabis Cookies" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Cannabis Cookies</h3>
+        <p class="text-gray-400 mb-4 text-sm">Fresh-baked cookies infused with cannabis.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$15.00 / pack</p>
+          <button onclick="window.location.href='product.html?id=cookies'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-cookies" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('cookies', 'Cannabis Cookies', 15)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- THC Chocolate -->
+    <div onclick="window.location.href='product.html?id=chocolate'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20 ">
+      <div class="relative overflow-hidden h-56">
+        <img src="https://kiva.sfo2.digitaloceanspaces.com/kiva/_1024xAUTO_crop_center-center_none/24564/20200821_Kiva_MC-Product-Marquee.webp" alt="THC Chocolate" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">THC Chocolate</h3>
+        <p class="text-gray-400 mb-4 text-sm">Premium THC-infused chocolate bars.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$10.00 / bar</p>
+          <button onclick="window.location.href='product.html?id=chocolate'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-chocolate" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('chocolate', 'THC Chocolate', 10)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smoking Accessories Hero Section -->
+  <section class="relative min-h-[50vh] flex items-center justify-center overflow-hidden my-20">
+    <div class="absolute inset-0 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1578926078328-123d5f3f1d47?w=1200&h=800&fit=crop" alt="Accessories" class="w-full h-full object-cover opacity-25"  style="filter: brightness(0.5) blur(1px);">
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/50 to-slate-950/70"></div>
+    </div>
+    <div class="relative max-w-4xl mx-auto px-6 text-center z-10">
+      <div class="inline-block mb-6 px-4 py-2 bg-blue-500/20 border border-blue-400/50 rounded-full backdrop-blur">
+        <span class="text-blue-300 text-sm font-semibold">SMOKING TOOLS</span>
+      </div>
+      <h2 class="text-5xl md:text-6xl font-black tracking-tight mb-6">
+        <span class="bg-gradient-to-r from-blue-200 via-cyan-200 to-blue-300 bg-clip-text text-transparent">Smoking Accessories</span>
+        <span class="block text-blue-400 mt-2">& Premium Tools</span>
+      </h2>
+      <p class="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+        High-quality smoking accessories and tools. Everything you need for the perfect smoking experience.
+      </p>
+    </div>
+  </section>
+
+  <h3 class="text-3xl font-bold mb-8 text-blue-600 border-b-2 border-blue-300 pb-2"><a href="#smoking-accessories">Smoking Accessories</a></h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+    <!-- Blunts already in featured -->
+    <!-- Add others -->
+    <!-- Herb Grinder -->
+    <div onclick="window.location.href='product.html?id=grinder'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-green-400 to-lime-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Essential</span>
+        <img src="https://rukminim2.flixcart.com/image/480/640/kdvzwcw0/hand-muller-grinder/p/f/z/classic-metallic-herb-crusher-grinder-medium-with-filter-herb-original-imafupya4s57um6u.jpeg?q=90" alt="Herb Grinder" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+               <h3 class="text-lg font-bold mb-2 text-white">Herb Grinder</h3>
+               <p class="text-gray-400 mb-4 text-sm">Durable metal grinder for easy herb preparation.</p>
+               <div class="flex justify-between items-center mb-4">
+                 <p class="text-emerald-400 font-bold text-lg">$18.00</p>
+                 <button onclick="window.location.href='product.html?id=grinder'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+               </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-grinder" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('grinder', 'Herb Grinder', 18.00)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rolling Papers -->
+    <div onclick="window.location.href='product.html?id=rolling-papers'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-blue-400 to-cyan-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Basic</span>
+        <img src="rolling papers.webp" alt="Rolling Papers" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Rolling Papers</h3>
+        <p class="text-gray-400 mb-4 text-sm">Fine, slow-burning papers perfect for clean rolls.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$5.00</p>
+          <button onclick="window.location.href='product.html?id=rolling-papers'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-rolling-papers" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('rolling-papers', 'Rolling Papers', 5.00)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Glass Pipe -->
+    <div onclick="window.location.href='product.html?id=glass-pipe'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-purple-400 to-pink-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Elegant</span>
+        <img src="https://m.media-amazon.com/images/I/71gzb3Nv9kL._AC_UF894,1000_QL80_.jpg" alt="Glass Pipe" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Glass Pipe</h3>
+        <p class="text-gray-400 mb-4 text-sm">Elegant hand-blown glass pipe.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$22.00</p>
+          <button onclick="window.location.href='product.html?id=glass-pipe'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-glass-pipe" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('glass-pipe', 'Glass Pipe', 22.00)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Glass Bong -->
+    <div onclick="window.location.href='product.html?id=bong'" class="cursor-pointer block bg-gradient-to-b from-slate-800/70 to-slate-900/70 backdrop-blur-lg rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 group border border-emerald-500/20">
+      <div class="relative overflow-hidden h-56">
+        <span class="absolute top-3 left-3 bg-gradient-to-r from-pink-400 to-purple-500 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Premium</span>
+        <img src="https://worldofbongs.co/cdn/shop/files/IMG_2875_2048x.jpg?v=1738100476" alt="Glass Bong" class="w-full h-full object-cover " >
+      </div>
+      <div class="p-5">
+        <h3 class="text-lg font-bold mb-2 text-white">Glass Bong</h3>
+        <p class="text-gray-400 mb-4 text-sm">Premium glass bong with ice catcher.</p>
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-emerald-400 font-bold text-lg">$45.00</p>
+          <button onclick="window.location.href='product.html?id=bong'; event.stopPropagation();" class="bg-slate-700 text-white px-3 py-1 rounded-lg hover:bg-slate-600 transition text-xs font-semibold">View Details</button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="number" id="quantity-bong" min="1" value="1" class="border border-emerald-500/30 bg-slate-700 text-white rounded px-2 py-1 w-14 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+          <button onclick="addToCart('bong', 'Glass Bong', 45.00)" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 text-white py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition text-sm font-semibold">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+  <!-- Cart Notification -->
+  <div id="cart-notification" class="fixed bottom-6 right-6 w-80 bg-gradient-to-br from-slate-800 to-slate-900 border border-emerald-500/30 backdrop-blur-xl p-4 rounded-lg shadow-2xl transform translate-x-full opacity-0 transition-all duration-500">
+    <p class="text-lg font-semibold text-white">✅ Added to cart</p>
+    <div class="mt-4 flex justify-between gap-2">
+      <button onclick="closeNotification()" class="bg-slate-700/50 text-white px-4 py-2 rounded-lg hover:bg-slate-700 transition">Continue</button>
+      <a href="cart.html" class="bg-gradient-to-r from-emerald-600 to-green-600 text-white px-4 py-2 rounded-lg hover:from-emerald-700 hover:to-green-700 transition">Go to Cart</a>
+    </div>
+  </div>
+
+
+
+  <!-- Styles -->
+  <style>
     .glitter-text {
-background: linear-gradient(45deg, #ffcc00, #ff66ff, #00ccff, #ffcc00);
-background-size: 400% 400%;
--webkit-background-clip: text;
--webkit-text-fill-color: transparent;
-animation: glitter 4s infinite;
-}
+      background: linear-gradient(90deg, #e5ff00, #00ffd5, #ff008c, #e5ff00);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glitter 5s ease infinite;
+    }
+    @keyframes glitter {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .shaking-logo {
+      animation: shake 1s infinite ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+      75% { transform: rotate(-2deg); }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 1s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+    }
+    .animation-delay-200 {
+      animation-delay: 0.2s;
+    }
+    .animation-delay-400 {
+      animation-delay: 0.4s;
+    }
+    .animation-delay-1000 {
+      animation-delay: 1s;
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    .hover\:shadow-3xl:hover {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .bg-beige-400 {
+      background-color: #d4a574;
+    }
+    .bg-brown-400 {
+      background-color: #a0522d;
+    }
+    .bg-brown-500 {
+      background-color: #8b4513;
+    }
+    .bg-stone-400 {
+      background-color: #a8a29e;
+    }
+  </style>
 
-@keyframes glitter {
-0% { background-position: 0% 50%; }
-50% { background-position: 100% 50%; }
-100% { background-position: 0% 50%; }
-}
+  <!-- Footer -->
+  <footer class="bg-slate-900/50 text-white py-12 border-t border-emerald-500/30 relative z-30">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <!-- Brand -->
+      <div class="col-span-1 md:col-span-2">
+        <div class="flex items-center space-x-4 mb-4">
+        <img src="Rasta lover.jpeg" alt="Plugin Logo" class="h-12 w-12 rounded-full border-2 border-emerald-400">
+        <h3 class="text-2xl font-bold bg-gradient-to-r from-emerald-200 to-green-200 bg-clip-text text-transparent">Plugin</h3>
+        </div>
+        <p class="text-gray-400 mb-4">Your premium destination for quality cannabis products. Discreet delivery and exceptional service.</p>
+        <div class="flex space-x-4">
+        <a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+          </svg>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.097.118.112.221.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.746-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24.009 12.017 24.009c6.624 0 11.99-5.367 11.99-11.987C24.007 5.367 18.641.001 12.017.001z"/>
+          </svg>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987s11.987-5.367 11.987-11.987C24.004 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.49-3.323-1.297C4.253 14.894 3.762 13.743 3.762 12.446s.49-2.448 1.364-3.323c.875-.875 2.026-1.365 3.323-1.365s2.448.49 3.323 1.365c.875.875 1.365 2.026 1.365 3.323s-.49 2.448-1.365 3.323c-.875.807-2.026 1.297-3.323 1.297zm7.718 0c-.99 0-1.805-.49-2.437-1.297-.632-.807-.948-1.864-.948-3.161s.316-2.354.948-3.161c.632-.807 1.447-1.207 2.437-1.207s1.805.4 2.437 1.207c.632.807.948 1.864.948 3.161s-.316 2.354-.948 3.161c-.632.807-1.447 1.297-2.437 1.297z"/>
+          </svg>
+        </a>
+        </div>
+      </div>
 
-/* Shaking Logo Animation */
-.shaking-logo {
-animation: shake 1s infinite ease-in-out;
-}
+      <!-- Quick Links -->
+      <div>
+        <h4 class="text-lg font-semibold mb-4 text-emerald-400">Quick Links</h4>
+        <ul class="space-y-2">
+        <li><a href="#products" class="text-gray-400 hover:text-emerald-400 transition-colors">Products</a></li>
+        <li><a href="cart.html" class="text-gray-400 hover:text-emerald-400 transition-colors">Cart</a></li>
+        <li><a href="dashboard.html" class="text-gray-400 hover:text-emerald-400 transition-colors">My Account</a></li>
+        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">About Us</a></li>
+        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">Contact</a></li>
+        </ul>
+      </div>
 
-@keyframes shake {
-0%, 100% { transform: rotate(0deg); }
-10%, 30%, 50%, 70%, 90% { transform: rotate(-2deg); }
-20%, 40%, 60%, 80% { transform: rotate(2deg); }
-}
-</style>
+      <!-- Categories -->
+      <div>
+        <h4 class="text-lg font-semibold mb-4 text-emerald-400">Categories</h4>
+        <ul class="space-y-2">
+        <li><a href="#flowers" class="text-gray-400 hover:text-emerald-400 transition-colors">Flowers</a></li>
+        <li><a href="#edibles" class="text-gray-400 hover:text-emerald-400 transition-colors">Edibles</a></li>
+        <li><a href="#accessories" class="text-gray-400 hover:text-emerald-400 transition-colors">Accessories</a></li>
+        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">New Arrivals</a></li>
+        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors">Best Sellers</a></li>
+        </ul>
+      </div>
+      </div>
 
-
-<!-- Footer -->
- <!-- Footer -->
- <footer class="bg-green-600 text-white text-center py-3 fade-in">
-    <div class="container mx-auto flex flex-col items-center px-6">
-  
-        <!-- Copyright -->
-        <p class="text-gray-900 text-sm mt-2">© 2025 Weed store. All Rights Reserved.</p>
-  
-             <!-- Powered by Legacie with Shaking Logo -->
-             <div class="flex items-center space-x-2 mt-3">
-              <a href="https://iyonicorp.com/">
-                <img src="https://tophomedesigner.com/download-removebg-preview.png" alt="Legacie Web Logo" class="h-10 md:h-12 shaking-logo">
-              </a>
-              <a href="https://iyonicorp.com/" class="footer-link"> <span class="glitter-text">Designed by iyonicorp</span></a>          </div>
-            </div>
-  
+      <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+      <p class="text-gray-400">&copy; 2026 Plugin. All rights reserved. | <a href="privacy-policy.html" class="hover:text-emerald-400 transition-colors">Privacy Policy</a> | <a href="terms-of-service.html" class="hover:text-emerald-400 transition-colors">Terms of Service</a></p>
+      <p class="text-gray-500 text-sm mt-2">This is a fictional store for demonstration purposes only.</p>
+      <p class="text-gray-500 text-sm mt-2">Powered by <span class="text-emerald-400 font-semibold">iYoniCorp</span></p>
+      </div>
     </div>
   </footer>
+
+</body>
 </html>
